@@ -2,7 +2,7 @@
 
 用 **Blender 5.2 LTS** 打开。只想看校园建模，先下载 [garden.blend](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/download/v34/garden.blend)（约 409 MB）。文件里保留了可编辑的网格、材质节点、灯光和相机。
 
-[打开四个模型的下载页](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/tag/v34)
+[下载四个模型的完整 ZIP](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/download/v34/Xiaoyi-Campus-Blender-v34.zip) · [逐个下载](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/tag/v34)
 
 四份文件是同一校园的不同取景和环境版本，任选一个即可打开，无需合并场景。GitHub 的「Code → Download ZIP」只包含仓库说明和校验信息，请从上面的发布附件下载模型。
 
