@@ -1,0 +1,61 @@
+name: Package verified Blender models
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bundle:
+    if: github.actor == 'xiaoyaotot' && github.repository == 'xiaoyaotot/xiaoyi-campus-blender' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify and bundle the four v34 release files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: '1'
+        run: |
+          python3 -B -u - <<'PY'
+          # One-off bundle of the validated files in this private release.
+          import zipfile, pathlib, os, hashlib, subprocess, json, sys, tempfile
+          Path=pathlib.Path
+          def digest(path):
+              with open(path,'rb')as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          bundle='Xiaoyi-Campus-Blender-v34.zip'
+          expected='d58a8890c4c8c0f1f698d849c52f0c7abd8b904847e5d2e6d86f9cfcc3433c3e'
+          names=['README.md','SHA256SUMS.txt','garden.blend','ring.blend','wall.blend','snow.blend']
+          times=[(13,24,24),(13,24,26),(13,22,6),(13,22,38),(13,23,6),(13,23,32)]
+          def assemble(files,dest):
+              with zipfile.ZipFile(dest,'w',compression=zipfile.ZIP_STORED)as z:
+                  for key,t in zip(names,times):
+                      zi=zipfile.ZipInfo(key,(2027,1,1,*t))
+                      zi.create_system=0
+                      zi.external_attr=2176188416
+                      zi.file_size=files[key].stat().st_size
+                      with files[key].open('rb')as src,z.open(zi,'w')as sink:
+                          while block:=src.read(2**20):sink.write(block)
+              assert digest(dest)==expected
+              print('ZIP verified',dest.stat().st_size,expected,flush=True)
+          def run_on_github():
+              repo='xiaoyaotot/xiaoyi-campus-blender'
+              assert __debug__ and os.environ['GITHUB_REPOSITORY']==repo and os.environ['GITHUB_ACTOR']=='xiaoyaotot'
+              def gh(*args):
+                  return subprocess.check_output(['gh',*args],timeout=160)
+              data=json.loads(gh('api','repos/'+repo+'/releases/tags/v34'))
+              assert data['id']==506158441 and not data['draft']
+              assert all(a['name']!=bundle for a in data['assets'])
+              with tempfile.TemporaryDirectory()as p:
+                  p=Path(p)
+                  paths={k:p/k for k in names}
+                  paths['README.md'].write_bytes("# 风过孝中 · 孝义中学校园建模参考\n\n用 **Blender 5.2 LTS** 打开。只想看校园建模，先下载 [garden.blend](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/download/v34/garden.blend)（约 409 MB）。文件里保留了可编辑的网格、材质节点、灯光和相机。\n\n[下载四个场景的完整 ZIP](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/download/v34/Xiaoyi-Campus-Blender-v34.zip) · [查看发布附件](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/tag/v34)\n\n四份文件是同一校园的不同取景和环境版本，任选一个即可打开，无需合并场景。GitHub 的「Code → Download ZIP」只包含仓库说明和校验信息，请从上面的发布附件下载模型。\n\n| 文件 | 适合查看 | 打开时的帧 |\n| --- | --- | ---: |\n| `garden.blend` | 校园整体布局、崇贤楼、教学区、状元廊、讲堂、运动场以及庭院的五个独立视角 | 4763 |\n| `ring.blend` | 拓荒牛、石座、假山和近景藤叶的建模，以及环绕镜头 | 4910 |\n| `wall.blend` | 崇贤楼北墙浮雕的几何层次、砖墙材质与侧光 | 5689 |\n| `snow.blend` | 雪中连廊、沿路树木、窗灯与室外灯光 | 3851 |\n\n## 怎么看模型\n\n1. 解压后在 Blender 里打开所选文件。若从相机画面开始，按小键盘 **0** 退出相机视图，或用「视图 → 摄像机 → 活动摄像机」切换。\n2. 在右上方的大纲视图中搜索 **教学区**、**崇贤楼**、**西看台**、**昂首牛** 或 **垂藤**。选中网格物体，回到三维视图，按小键盘 **.** 聚焦，按 **Tab** 查看网格。没有小键盘时用「视图」菜单中的 Frame Selected 命令。\n3. 花草和雕塑面数较高。浏览时先用实体显示，需要查看材质时再切换到材质预览。部分重复对象共用网格，独立修改前建议另存副本并检查数据用户数。\n\n## 文件说明\n\n- 每个场景自带 20 个打包图像资源，可脱离原电脑的素材目录查看。打开模型无需运行内嵌 Python 脚本。\n- 这是为影片镜头制作的个人还原。照片中不可见的部分有推测性建模，尺寸和位置不能作为测绘数据使用。\n- 本包只提供四个场景。视频、剪辑时间线、音乐、原始实拍资料和逐帧缓存不在其中。直接渲染单个场景看到的是对应的三维画面，成片另有调色和跨季节合成。\n- 制作与复核使用 Blender 5.2.6 LTS。可用 `SHA256SUMS.txt` 核对解压后的四个文件。\n".encode('utf-8'))
+                  paths['SHA256SUMS.txt'].write_bytes("0b6e65c23aa6897607e293b5004b9d8c3874ff7d7b491a710f12a5bce508f1a3  garden.blend\n24df0bcbeaecf0ce52bb1d7f1c02d34824ae8d07bbcb949f649dfe32f20ef448  ring.blend\nbccff9ce48220687ebdd782959e3b7ee2c31291fbd8382460c2156fdbd876224  wall.blend\n03527108641f53ba7f390cbe0736692a349e7ecd4df5f37f5a9944f458113d6e  snow.blend\n".encode('ascii'))
+                  checks={s[66:]:s[:64] for s in paths['SHA256SUMS.txt'].read_text().splitlines()}
+                  assert len(data['assets'])==4
+                  assert all(x['digest']=='sha256:'+checks[x['name']] for x in data['assets'])
+                  gh('release','download','v34','--repo',repo,'--pattern','*.blend','--dir',str(p))
+                  assert all(digest(paths[k])==checks[k] for k in names[2:])
+                  assemble(paths,p/bundle)
+                  gh('release','upload','v34','--repo',repo,str(p/bundle)+'#全部四个可编辑场景（ZIP）')
+                  print('Uploaded',flush=True)
+          if __name__=='__main__':run_on_github()
+          PY
