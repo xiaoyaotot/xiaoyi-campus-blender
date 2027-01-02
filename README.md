@@ -1,4 +1,4 @@
-# 风过孝中 · 孝义中学校园建模参考
+# 孝义中学校园建模参考
 
 用 **Blender 5.2 LTS** 打开。只想看校园建模，先下载 [garden.blend](https://github.com/xiaoyaotot/xiaoyi-campus-blender/releases/download/v34/garden.blend)（约 409 MB）。文件里保留了可编辑的网格、材质节点、灯光和相机。
 
